@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SR Study Hub</title>
+<style>
+:root{--bg:#f7f8fc;--card:#fff;--tx:#1b1f3a;--mu:#5a6080;--ac:#3b4fd8;--bd:#dfe3f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12142a;--card:#1c1f3d;--tx:#eceefb;--mu:#a3a9d0;--ac:#8c9bff;--bd:#2f3460;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Devanagari",sans-serif;line-height:1.6}
+header{padding:28px 16px;text-align:center}
+h1{margin:0 0 6px;font-size:1.6rem}
+header p{margin:0;color:var(--mu)}
+main{max-width:860px;margin:0 auto;padding:0 16px 40px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:12px 0}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 16px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+input{width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer}
+.card:hover{border-color:var(--ac)}
+.card small{color:var(--mu)}
+.row{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.sol{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:10px;padding:12px 14px;margin:10px 0}
+.crumb{color:var(--ac);cursor:pointer;margin-bottom:10px;display:inline-block}
+.note{color:var(--mu);font-size:.9rem}
+.lg{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+.lg div{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;width:100%;max-width:340px;text-align:center}
+.lg button{width:100%;background:var(--ac);color:#fff;border-color:var(--ac)}
+#ub{text-align:right;padding:8px 16px;font-size:.9rem}
+#er{color:#d33;font-size:.85rem;min-height:1.2em}
+</style>
+</head>
+<body>
+<header>
+<h1>📚 SR Study Hub</h1>
+<p>NCERT सॉल्यूशंस · कक्षा 10 और 12 · सभी विषय · चैप्टर-वार हल</p>
+</header>
+<div class="lg" id="lg"><div><h2>🔐 लॉगिन करें</h2><p class="note">पहली बार: नाम और पासवर्ड डालकर खाता बन जाएगा</p><input id="nm" placeholder="आपका नाम"><input id="pw" type="password" placeholder="पासवर्ड (कम से कम 4 अक्षर)"><div id="er" style="border:0;padding:0"></div><button id="go">लॉगिन / खाता बनाएँ</button></div></div>
+<div id="ub"></div>
+<main>
+<div class="tabs" id="tabs"></div>
+<input id="q" placeholder="🔍 विषय या चैप्टर खोजें…">
+<div id="view"></div>
+</main>
+<script>
+var D={
+10:{
+"गणित (Maths)":["Real Numbers","Polynomials","Pair of Linear Equations in Two Variables","Quadratic Equations","Arithmetic Progressions","Triangles","Coordinate Geometry","Introduction to Trigonometry","Some Applications of Trigonometry","Circles","Areas Related to Circles","Surface Areas and Volumes","Statistics","Probability"],
+"विज्ञान (Science)":["Chemical Reactions and Equations","Acids, Bases and Salts","Metals and Non-metals","Carbon and its Compounds","Life Processes","Control and Coordination","How do Organisms Reproduce?","Heredity","Light – Reflection and Refraction","The Human Eye and the Colourful World","Electricity","Magnetic Effects of Electric Current","Our Environment"],
+"सामाजिक विज्ञान (Social Science)":["इतिहास","भूगोल","राजनीति विज्ञान","अर्थशास्त्र"],
+"हिंदी (Kshitij / Kritika)":["क्षितिज भाग 2","कृतिका भाग 2"],
+"English (First Flight / Footprints)":["First Flight","Footprints without Feet"],
+"Grammar (व्याकरण)":["Hindi Grammar","English Grammar"]},
+12:{
+"गणित (Maths)":["Relations and Functions","Inverse Trigonometric Functions","Matrices","Determinants","Continuity and Differentiability","Application of Derivatives","Integrals","Application of Integrals","Differential Equations","Vector Algebra","Three Dimensional Geometry","Linear Programming","Probability"],
+"भौतिक विज्ञान (Physics)":["Electric Charges and Fields","Electrostatic Potential and Capacitance","Current Electricity","Moving Charges and Magnetism","Electromagnetic Induction","Alternating Current","Ray Optics","Wave Optics","Dual Nature of Radiation and Matter","Atoms","Nuclei","Semiconductor Electronics"],
+"रसायन विज्ञान (Chemistry)":["Solutions","Electrochemistry","Chemical Kinetics","Coordination Compounds","Haloalkanes and Haloarenes","Alcohols, Phenols and Ethers","Aldehydes, Ketones and Carboxylic Acids","Amines","Biomolecules"],
+"जीव विज्ञान (Biology)":["Sexual Reproduction in Flowering Plants","Human Reproduction","Principles of Inheritance and Variation","Molecular Basis of Inheritance","Evolution","Biotechnology: Principles and Processes","Ecosystem","Biodiversity and Conservation"],
+"English (Flamingo / Vistas)":["Flamingo","Vistas"],
+"हिंदी (Aroh / Vitan)":["आरोह भाग 2","वितान भाग 2"],
+"Grammar (व्याकरण)":["Hindi Grammar","English Grammar"]}};
+var S={"10|गणित (Maths)|Real Numbers":[["Ex 1.1 Q1: 26 और 91 का HCF और LCM ज्ञात कीजिए तथा सत्यापित कीजिए।","26 = 2 × 13 और 91 = 7 × 13। HCF = 13। LCM = 2 × 7 × 13 = 182। सत्यापन: HCF × LCM = 13 × 182 = 2366 और 26 × 91 = 2366। दोनों बराबर हैं, इसलिए सत्यापित।"]],
+"10|विज्ञान (Science)|Chemical Reactions and Equations":[["Q1: मैग्नीशियम रिबन को जलाने से पहले साफ क्यों करना चाहिए?","मैग्नीशियम हवा में रखने पर ऑक्सीजन से क्रिया करके ऊपर MgO की परत बना लेता है। यह परत जलने में बाधा डालती है, इसलिए रिबन को रेगमाल से रगड़कर साफ करते हैं।"],["Q2: हाइड्रोजन + क्लोरीन → हाइड्रोजन क्लोराइड का संतुलित समीकरण लिखिए।","H₂ + Cl₂ → 2HCl"]],
+"10|गणित (Maths)|Polynomials":[["Q: x² − 3x − 4 के शून्यक ज्ञात कीजिए।","x² − 3x − 4 = (x − 4)(x + 1)। शून्यक: x = 4 और x = −1। जाँच: योग = 3 = −(−3)/1 और गुणनफल = −4 = −4/1।"]],
+"10|गणित (Maths)|Quadratic Equations":[["Q: x² − 5x + 6 = 0 हल कीजिए।","(x − 2)(x − 3) = 0, अतः x = 2 या x = 3।"],["Q: 2x² − 4x + 3 = 0 का विविक्तकर ज्ञात कीजिए और मूलों की प्रकृति बताइए।","D = b² − 4ac = 16 − 24 = −8 < 0, इसलिए कोई वास्तविक मूल नहीं हैं।"]],
+"10|गणित (Maths)|Pair of Linear Equations in Two Variables":[["Q: x + y = 5 और 2x − y = 1 हल कीजिए।","दोनों समीकरण जोड़ने पर 3x = 6, अतः x = 2। तब y = 5 − 2 = 3। हल: x = 2, y = 3।"]],
+"10|गणित (Maths)|Arithmetic Progressions":[["Q: AP 2, 5, 8, … का 10वाँ पद ज्ञात कीजिए।","a = 2, d = 3। a₁₀ = a + 9d = 2 + 27 = 29।"],["Q: AP 3, 7, 11, … के प्रथम 20 पदों का योग ज्ञात कीजिए।","a = 3, d = 4। S₂₀ = (20/2)[2(3) + 19(4)] = 10 × 82 = 820।"]],
+"10|गणित (Maths)|Introduction to Trigonometry":[["Q: sin 30° + cos 60° का मान ज्ञात कीजिए।","sin 30° = 1/2 और cos 60° = 1/2। योग = 1।"]],
+"10|गणित (Maths)|Probability":[["Q: एक पासे को फेंकने पर सम संख्या आने की प्रायिकता ज्ञात कीजिए।","सम संख्याएँ: 2, 4, 6 (3 अनुकूल) और कुल परिणाम 6। प्रायिकता = 3/6 = 1/2।"]],
+"10|विज्ञान (Science)|Electricity":[["Q: 4 Ω के प्रतिरोधक में 2 A धारा बह रही है। उसके सिरों पर विभवांतर कितना है?","ओम के नियम से V = IR = 2 × 4 = 8 V।"]],
+"12|गणित (Maths)|Matrices":[["Q: A = [[1,2],[3,4]] हो तो 2A ज्ञात कीजिए।","प्रत्येक अवयव को 2 से गुणा करने पर 2A = [[2,4],[6,8]]।"]],
+"12|गणित (Maths)|Determinants":[["Q: |[[2,3],[1,4]]| का मान ज्ञात कीजिए।","सारणिक = (2 × 4) − (3 × 1) = 8 − 3 = 5।"]],
+"12|गणित (Maths)|Integrals":[["Q: ∫ x² dx ज्ञात कीजिए।","∫ xⁿ dx = xⁿ⁺¹/(n+1) + C, अतः ∫ x² dx = x³/3 + C।"]],
+"12|गणित (Maths)|Application of Derivatives":[["Q: वृत्त की त्रिज्या 2 cm/s की दर से बढ़ रही है। r = 5 cm पर क्षेत्रफल कितनी दर से बढ़ रहा है?","A = πr², अतः dA/dt = 2πr·(dr/dt) = 2π(5)(2) = 20π cm²/s।"]],
+"12|भौतिक विज्ञान (Physics)|Electric Charges and Fields":[["Q: निर्वात में 1 m दूरी पर रखे दो 1 C आवेशों के बीच बल ज्ञात कीजिए।","F = kq₁q₂/r² = 9×10⁹ × 1 × 1 / 1² = 9×10⁹ N (प्रतिकर्षण)।"]],
+"12|भौतिक विज्ञान (Physics)|Current Electricity":[["Q: 2 Ω, 3 Ω और 6 Ω समानांतर क्रम में हों तो तुल्य प्रतिरोध ज्ञात कीजिए।","1/R = 1/2 + 1/3 + 1/6 = (3 + 2 + 1)/6 = 1। अतः R = 1 Ω।"]],
+"12|रसायन विज्ञान (Chemistry)|Solutions":[["Q: 500 mL विलयन में 4 g NaOH (मोलर द्रव्यमान 40 g/mol) घुला है। मोलरता ज्ञात कीजिए।","मोल = 4/40 = 0.1। आयतन = 0.5 L। मोलरता = 0.1/0.5 = 0.2 mol/L।"]]};
+var cls=10,sub=null,ch=null,T=document.getElementById('tabs'),V=document.getElementById('view'),Q=document.getElementById('q');
+function tabs(){T.innerHTML='';[10,12].forEach(function(c){var b=document.createElement('button');b.textContent='कक्षा '+c;if(c==cls)b.className='on';b.onclick=function(){cls=c;sub=ch=null;Q.value='';render()};T.appendChild(b)})}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function render(){tabs();var f=Q.value.toLowerCase(),h='';
+if(!sub){h='<div class="grid">';Object.keys(D[cls]).forEach(function(s){if(!f||s.toLowerCase().indexOf(f)>-1||D[cls][s].join(' ').toLowerCase().indexOf(f)>-1)h+='<div class="card" data-s="'+esc(s)+'"><b>'+esc(s)+'</b><br><small>'+D[cls][s].length+' चैप्टर</small></div>'});h+='</div>'}
+else if(!ch){h='<span class="crumb" id="back">← वापस</span><h2>'+esc(sub)+'</h2>';D[cls][sub].forEach(function(c){if(!f||c.toLowerCase().indexOf(f)>-1)h+='<div class="row" data-c="'+esc(c)+'">'+esc(c)+'</div>'})}
+else{var k=cls+'|'+sub+'|'+ch,a=S[k];h='<span class="crumb" id="back">← वापस</span><h2>'+esc(ch)+'</h2>';
+if(a)a.forEach(function(x){h+='<div class="sol"><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'});
+else h+='<p class="note">इस चैप्टर के हल जल्द जोड़े जाएँगे।</p>'}
+if(f&&!sub){var m='';Object.keys(S).forEach(function(k){var p=k.split('|');if(p[0]!=cls)return;S[k].forEach(function(x){if((x[0]+x[1]).toLowerCase().indexOf(f)>-1)m+='<div class="sol"><small>'+esc(p[1]+' › '+p[2])+'</small><br><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'})});if(m)h+='<h3>प्रश्न / हल</h3>'+m}
+V.innerHTML=h;
+V.querySelectorAll('[data-s]').forEach(function(e){e.onclick=function(){sub=e.getAttribute('data-s');Q.value='';render()}});
+V.querySelectorAll('[data-c]').forEach(function(e){e.onclick=function(){ch=e.getAttribute('data-c');render()}});
+var b=document.getElementById('back');if(b)b.onclick=function(){if(ch)ch=null;else sub=null;render()}}
+var U=null,lg=document.getElementById('lg'),ub=document.getElementById('ub'),er=document.getElementById('er');try{U=localStorage.getItem('srUser')}catch(e){}
+function ui(){lg.style.display=U?'none':'flex';ub.innerHTML=U?'👤 '+esc(U)+' <button id="lo">लॉगआउट</button>':'';var o=document.getElementById('lo');if(o)o.onclick=function(){U=null;try{localStorage.removeItem('srUser')}catch(e){}ui()}}
+document.getElementById('go').onclick=function(){var n=document.getElementById('nm').value.trim(),p=document.getElementById('pw').value;if(!n||p.length<4){er.textContent='नाम और कम से कम 4 अक्षर का पासवर्ड डालें';return}var key='srAcc:'+n.toLowerCase(),sv=null;try{sv=localStorage.getItem(key)}catch(e){}
+if(sv&&sv!==btoa(unescape(encodeURIComponent(p)))){er.textContent='पासवर्ड गलत है';return}
+try{if(!sv)localStorage.setItem(key,btoa(unescape(encodeURIComponent(p))));localStorage.setItem('srUser',n)}catch(e){}
+U=n;er.textContent='';ui()};
+ui();Q.oninput=render;render();
+</script>
+</body>
+</html>
